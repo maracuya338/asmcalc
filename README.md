@@ -10,20 +10,20 @@
 
 что бы это все установить введите эти команды:
 ubuntu/debian
-'''bash
+```bash
 sudo apt install binutils base-devel
-'''
+```
 arch
-'''bash
+```bash
 sudo pacman -S --needed binutils base-devel
-'''
+```
 
 затем в директории проекта пишите:
-'''bash
+```bash
 make
-'''
+```
 а потом:
-'''bash
+```bash
 make run
-'''
+```
 и все
