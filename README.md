@@ -16,7 +16,7 @@ sudo apt install binutils base-devel gcc
 ```
 arch linux
 ```bash
-sudo pacman -S --needed binutils base-devel
+sudo pacman -S --needed binutils base-devel gcc
 ```
 
 затем в директории проекта пишите:
