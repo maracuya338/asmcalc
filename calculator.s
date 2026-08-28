@@ -3,6 +3,7 @@
 	.bss
 	.lcomm num1 64
 	.lcomm num2 64
+	.lcomm op, 5
 	.lcomm out_buf 64
 
 	.data
@@ -11,8 +12,12 @@ str:
 	.set str_len, . - str
 
 str2:
-	.ascii "Введите второе число:\n"
+	.ascii "Введите оператор:\n"
 	.set str2_len, . - str2
+
+str3:
+	.ascii "Введите второе число:\n"
+	.set str3_len, . - str3
 
 result:
 	.ascii "Результат:\n"
@@ -42,11 +47,24 @@ _start:
 	call atoi
 	mov %rax, %r9
 
-	// --- второе число ---
+	// --- Оператор ---
 	mov $1, %rax
 	mov $1, %rdi
 	mov $str2, %rsi
 	mov $str2_len, %rdx
+	syscall
+
+	mov $0, %rax
+	mov $0, %rdi
+	mov $op, %rsi
+	mov $5, %rdx
+	syscall
+
+	// --- второе число ---
+	mov $1, %rax
+	mov $1, %rdi
+	mov $str3, %rsi
+	mov $str3_len, %rdx
 	syscall
 
 	mov $0, %rax
@@ -61,8 +79,39 @@ _start:
 
 	// --- выполнение действий с числами ---
 	mov %r9, %rax
-	addq %r10, %rax ; // %rax = num1 + num2
+	movb (op), %cl
 
+	cmp $'+', %cl
+	je .sum
+
+	cmp $'-', %cl
+	je .sub
+
+	cmp $'*', %cl
+	je .mul
+
+	cmp $'/', %cl
+	je .div
+
+	jmp .end
+
+.sum:
+	addq %r10, %rax ; // %rax = %rax + %r10
+	jmp .end
+.sub:
+	subq %r10, %rax ; // %rax = %rax - %r10
+	jmp .end
+.mul:
+	imulq %r10, %rax ; // %rax = %rax * %r10
+	jmp .end
+.div:
+	cmp $0, %r10
+	je .end
+	cqto
+	idiv %r10 ; // %rax = %rax / %r10
+	jmp .end
+
+.end:
 	mov %rax, %rdi
 	movq $out_buf, %rsi
 	call itoa
@@ -92,9 +141,9 @@ _start:
 	syscall
 
 /* 
-||подпрограмма atoi (ascii to int)
-||вход: %rsi = адресс строки
-||выход: %rax = полученное число
+|| подпрограмма atoi (ascii to int)
+|| вход: %rsi = адресс строки
+|| выход: %rax = полученное число
 */
 atoi:
 	xorq %rax, %rax
