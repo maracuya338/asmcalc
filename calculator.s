@@ -1,12 +1,12 @@
 	.file "calculator.s"
 	
-	.bss
+	.section .bss
 	.lcomm num1 64
 	.lcomm num2 64
 	.lcomm op, 5
 	.lcomm out_buf 64
 
-	.data
+	.section .data
 str:
 	.ascii "Введите первое число:\n"
 	.set str_len, . - str
@@ -26,7 +26,7 @@ result:
 new_line:
 	.string "\n"
 
-	.text
+	.section .text
 	.global _start
 
 _start:
@@ -93,25 +93,25 @@ _start:
 	cmp $'/', %cl
 	je .div
 
-	jmp .end
+	jmp .continue
 
 .sum:
 	addq %r10, %rax ; // %rax = %rax + %r10
-	jmp .end
+	jmp .continue
 .sub:
 	subq %r10, %rax ; // %rax = %rax - %r10
-	jmp .end
+	jmp .continue
 .mul:
 	imulq %r10, %rax ; // %rax = %rax * %r10
-	jmp .end
+	jmp .continue
 .div:
 	cmp $0, %r10
-	je .end
+	je .continue
 	cqto
 	idiv %r10 ; // %rax = %rax / %r10
-	jmp .end
+	jmp .continue
 
-.end:
+.continue:
 	mov %rax, %rdi
 	movq $out_buf, %rsi
 	call itoa
